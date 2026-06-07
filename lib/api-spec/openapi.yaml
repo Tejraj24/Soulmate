@@ -1,0 +1,607 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Soulmate dating platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: profiles
+    description: User profile operations
+  - name: discover
+    description: Profile discovery
+  - name: likes
+    description: Like/pass interactions
+  - name: matches
+    description: Match management
+  - name: messages
+    description: Messaging
+  - name: ai
+    description: AI features
+  - name: stats
+    description: Statistics and insights
+  - name: admin
+    description: Admin panel operations
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /profiles/me:
+    get:
+      operationId: getMyProfile
+      tags: [profiles]
+      summary: Get current user's profile
+      responses:
+        "200":
+          description: Profile found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Profile not found
+    put:
+      operationId: upsertProfile
+      tags: [profiles]
+      summary: Create or update current user's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "200":
+          description: Profile saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /profiles/{id}:
+    get:
+      operationId: getProfile
+      tags: [profiles]
+      summary: Get a profile by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Profile found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Not found
+
+  /discover:
+    get:
+      operationId: discoverProfiles
+      tags: [discover]
+      summary: Get profiles to discover
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: ageMin
+          in: query
+          schema:
+            type: integer
+        - name: ageMax
+          in: query
+          schema:
+            type: integer
+        - name: interests
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Profiles list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DiscoverProfile"
+
+  /likes:
+    post:
+      operationId: createLike
+      tags: [likes]
+      summary: Like or pass a profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LikeInput"
+      responses:
+        "200":
+          description: Like recorded, match result returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LikeResult"
+
+  /matches:
+    get:
+      operationId: getMatches
+      tags: [matches]
+      summary: Get all matches for current user
+      responses:
+        "200":
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /matches/{id}:
+    get:
+      operationId: getMatch
+      tags: [matches]
+      summary: Get a specific match
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Match details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
+  /matches/{id}/messages:
+    get:
+      operationId: getMessages
+      tags: [messages]
+      summary: Get messages in a match conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Message list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message in a match
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /ai/icebreaker:
+    post:
+      operationId: generateIcebreaker
+      tags: [ai]
+      summary: Generate AI icebreaker for a match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IcebreakerRequest"
+      responses:
+        "200":
+          description: Icebreaker suggestions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IcebreakerResponse"
+
+  /ai/compatibility/{profileId}:
+    get:
+      operationId: getCompatibility
+      tags: [ai]
+      summary: Get AI compatibility score with another profile
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Compatibility result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompatibilityResult"
+
+  /stats/me:
+    get:
+      operationId: getMyStats
+      tags: [stats]
+      summary: Get current user's activity stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserStats"
+
+  /stats/matches/recent:
+    get:
+      operationId: getRecentMatches
+      tags: [stats]
+      summary: Get recent match activity for dashboard
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecentActivity"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get total traffic and user counts
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/users:
+    get:
+      operationId: getAdminUsers
+      tags: [admin]
+      summary: Get all registered users
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Profile"
+
+  /admin/chats:
+    get:
+      operationId: getAdminChats
+      tags: [admin]
+      summary: Get all matches and chats
+      responses:
+        "200":
+          description: Chats list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Profile:
+      type: object
+      required: [id, clerkId, displayName, age, gender, bio, photos, interests, relationshipGoal, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: string
+        displayName:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        bio:
+          type: string
+        photos:
+          type: array
+          items:
+            type: string
+        interests:
+          type: array
+          items:
+            type: string
+        personalityType:
+          type: ["string", "null"]
+        relationshipGoal:
+          type: string
+        lifestyle:
+          type: ["string", "null"]
+        occupation:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        createdAt:
+          type: string
+
+    ProfileInput:
+      type: object
+      required: [displayName, age, gender, bio, interests, relationshipGoal]
+      properties:
+        displayName:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        bio:
+          type: string
+        photos:
+          type: array
+          items:
+            type: string
+        interests:
+          type: array
+          items:
+            type: string
+        personalityType:
+          type: string
+        relationshipGoal:
+          type: string
+        lifestyle:
+          type: string
+        occupation:
+          type: string
+        location:
+          type: string
+
+    DiscoverProfile:
+      type: object
+      required: [id, displayName, age, gender, bio, photos, interests, relationshipGoal, compatibilityScore]
+      properties:
+        id:
+          type: integer
+        displayName:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        bio:
+          type: string
+        photos:
+          type: array
+          items:
+            type: string
+        interests:
+          type: array
+          items:
+            type: string
+        personalityType:
+          type: ["string", "null"]
+        relationshipGoal:
+          type: string
+        lifestyle:
+          type: ["string", "null"]
+        occupation:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        compatibilityScore:
+          type: integer
+
+    LikeInput:
+      type: object
+      required: [targetProfileId, action]
+      properties:
+        targetProfileId:
+          type: integer
+        action:
+          type: string
+          enum: [like, pass, superlike]
+
+    LikeResult:
+      type: object
+      required: [success, isMatch]
+      properties:
+        success:
+          type: boolean
+        isMatch:
+          type: boolean
+        matchId:
+          type: ["integer", "null"]
+
+    Match:
+      type: object
+      required: [id, profile, lastMessage, unreadCount, matchedAt]
+      properties:
+        id:
+          type: integer
+        profile:
+          $ref: "#/components/schemas/Profile"
+        lastMessage:
+          type: ["string", "null"]
+        lastMessageAt:
+          type: ["string", "null"]
+        unreadCount:
+          type: integer
+        matchedAt:
+          type: string
+        compatibilityScore:
+          type: ["integer", "null"]
+
+    Message:
+      type: object
+      required: [id, matchId, senderProfileId, content, createdAt]
+      properties:
+        id:
+          type: integer
+        matchId:
+          type: integer
+        senderProfileId:
+          type: integer
+        content:
+          type: string
+        messageType:
+          type: string
+          enum: [text, gif, voice, ai_icebreaker]
+        readAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+        messageType:
+          type: string
+          enum: [text, gif, voice, ai_icebreaker]
+
+    IcebreakerRequest:
+      type: object
+      required: [matchId]
+      properties:
+        matchId:
+          type: integer
+
+    IcebreakerResponse:
+      type: object
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          items:
+            type: string
+
+    CompatibilityResult:
+      type: object
+      required: [score, breakdown, summary]
+      properties:
+        score:
+          type: integer
+        breakdown:
+          type: object
+          properties:
+            interests:
+              type: integer
+            lifestyle:
+              type: integer
+            goals:
+              type: integer
+            personality:
+              type: integer
+          required: [interests, lifestyle, goals, personality]
+        summary:
+          type: string
+        sharedInterests:
+          type: array
+          items:
+            type: string
+
+    UserStats:
+      type: object
+      required: [totalLikes, totalMatches, totalMessages, profileViews, superlikesLeft]
+      properties:
+        totalLikes:
+          type: integer
+        totalMatches:
+          type: integer
+        totalMessages:
+          type: integer
+        profileViews:
+          type: integer
+        superlikesLeft:
+          type: integer
+        matchRate:
+          type: number
+
+    RecentActivity:
+      type: object
+      required: [id, type, profile, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [new_match, new_message, profile_like]
+        profile:
+          $ref: "#/components/schemas/Profile"
+        message:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AdminStats:
+      type: object
+      required: [totalUsers, totalMatches, totalMessages, recentVisits]
+      properties:
+        totalUsers:
+          type: integer
+        totalMatches:
+          type: integer
+        totalMessages:
+          type: integer
+        recentVisits:
+          type: integer
