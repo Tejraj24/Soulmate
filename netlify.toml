@@ -1,0 +1,35 @@
+[build]
+  command = "pnpm build"
+  publish = "artifacts/soulmate/dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# ==============================================================================
+# API & UPLOADS PROXY REDIRECT (Optional but highly recommended)
+# ==============================================================================
+# If you deploy your backend api-server to another service (like Render, Railway,
+# Fly.io, etc.), you can proxy your frontend API and upload requests seamlessly using Netlify.
+# Just uncomment the redirects below and replace the 'to' URL with your deployed backend URL.
+#
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://your-backend-api-url.onrender.com/api/:splat"
+#   status = 200
+#   force = true
+#
+# [[redirects]]
+#   from = "/uploads/*"
+#   to = "https://your-backend-api-url.onrender.com/uploads/:splat"
+#   status = 200
+#   force = true
+
+# ==============================================================================
+# SPA CLIENT-SIDE ROUTING (Required)
+# ==============================================================================
+# This rule ensures that all frontend routes (e.g. /discover, /profile, /matches)
+# are handled by our React SPA (index.html) instead of triggering a 404 error.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
