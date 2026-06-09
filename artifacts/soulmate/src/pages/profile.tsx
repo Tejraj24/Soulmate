@@ -60,7 +60,7 @@ export default function Profile() {
       
       const token = await auth.currentUser?.getIdToken() || "";
       
-      const res = await fetch("/api/upload", {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/upload`, {
         method: "POST",
         headers: {
           "x-firebase-uid": profile.firebaseUid,

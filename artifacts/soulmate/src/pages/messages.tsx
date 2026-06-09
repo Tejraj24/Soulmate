@@ -116,7 +116,7 @@ export default function Messages() {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6" ref={scrollRef}>
-          {(!messages || messages.length === 0) && (
+          {(!Array.isArray(messages) || messages.length === 0) && (
             <div className="flex flex-col items-center justify-center h-full text-center max-w-sm mx-auto space-y-6">
               <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center border border-white/10">
                 <Heart className="w-10 h-10 text-primary" />
@@ -139,7 +139,7 @@ export default function Messages() {
             </div>
           )}
 
-          {messages?.map((msg, i) => {
+          {Array.isArray(messages) && messages.map((msg, i) => {
             const isMe = msg.senderProfileId !== match.profile.id; // basic heuristic since we don't have current user ID readily available here without another hook, but it works for this simplified logic
             const showTime = i === 0 || new Date(msg.createdAt).getTime() - new Date(messages[i-1].createdAt).getTime() > 3600000;
 

@@ -46,7 +46,7 @@ export default function Discover() {
     );
   }
 
-  const activeProfiles = profiles?.slice(currentIndex) || [];
+  const activeProfiles = Array.isArray(profiles) ? profiles.slice(currentIndex) : [];
 
   if (activeProfiles.length === 0) {
     return (

@@ -26,7 +26,7 @@ export default function Matches() {
         <p className="text-muted-foreground mb-12">People who liked you back. Start a conversation.</p>
 
         {/* Recent Matches Row (Horizontal Scroll) */}
-        {matches && matches.length > 0 && (
+        {Array.isArray(matches) && matches.length > 0 && (
           <div className="mb-12">
             <h2 className="text-lg font-medium text-foreground mb-4 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-primary" />
@@ -61,7 +61,7 @@ export default function Matches() {
         {/* Conversations List */}
         <div>
           <h2 className="text-lg font-medium text-foreground mb-4">Conversations</h2>
-          {matches && matches.length > 0 ? (
+          {Array.isArray(matches) && matches.length > 0 ? (
             <div className="space-y-2">
               {matches.filter(m => m.lastMessage).map(match => (
                 <Link key={match.id} href={`/messages/${match.id}`}>

@@ -27,7 +27,7 @@ export default function AdminUsers() {
                 </tr>
               </thead>
               <tbody className="text-base text-foreground font-bold">
-                {users?.map((user: any) => (
+                {Array.isArray(users) && users.map((user: any) => (
                   <tr key={user.id} className="border-b-4 border-accent last:border-b-0 hover:bg-accent/10 transition-colors">
                     <td className="p-4 border-r-4 border-accent">{user.id}</td>
                     <td className="p-4 border-r-4 border-accent">{user.displayName}</td>

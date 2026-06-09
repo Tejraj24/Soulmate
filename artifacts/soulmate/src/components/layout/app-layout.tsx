@@ -22,8 +22,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     if (loading) return;
     if (!user) {
       setLocation("/login");
-    } else if (isError && (error as any)?.status === 404 && !location.startsWith("/onboarding") && !location.startsWith("/admin")) {
-      setLocation("/onboarding");
+    } else if (isError) {
+      const status = (error as any)?.status;
+      if (status === 401) {
+        auth.signOut();
+        setLocation("/login");
+      } else if (status === 404 && !location.startsWith("/onboarding") && !location.startsWith("/admin")) {
+        setLocation("/onboarding");
+      }
     }
   }, [loading, user, isError, error, setLocation, location]);
 

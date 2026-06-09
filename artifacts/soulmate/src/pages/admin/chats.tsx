@@ -26,7 +26,7 @@ export default function AdminChats() {
                 </tr>
               </thead>
               <tbody className="text-base text-foreground font-bold">
-                {chats?.map((chat: any) => (
+                {Array.isArray(chats) && chats.map((chat: any) => (
                   <tr key={chat.id} className="border-b-4 border-primary last:border-b-0 hover:bg-primary/10 transition-colors">
                     <td className="p-4 border-r-4 border-primary">{chat.id}</td>
                     <td className="p-4 border-r-4 border-primary">{new Date(chat.matchedAt).toLocaleString()}</td>
@@ -43,7 +43,7 @@ export default function AdminChats() {
                     </td>
                   </tr>
                 ))}
-                {(!chats || chats.length === 0) && (
+                {(!Array.isArray(chats) || chats.length === 0) && (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-muted-foreground font-black uppercase tracking-widest">
                       No matches or chats yet.

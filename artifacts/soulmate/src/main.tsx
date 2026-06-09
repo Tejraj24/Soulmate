@@ -8,7 +8,7 @@ import { auth } from "./lib/firebase";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 // Set up the base URL
-setBaseUrl("");
+setBaseUrl(import.meta.env.VITE_API_URL || "");
 
 // Provide Firebase auth token for API requests
 setAuthTokenGetter(async () => {
