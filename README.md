@@ -2,6 +2,7 @@
 
 Soulmate is a modern, premium web-based dating application. It leverages a modern dark aesthetic, personality matches, dynamic swipe mechanisms, and AI-driven interactions to match users with their perfect soulmates.
 
+# Deploy link : https://soullmate.netlify.app/ 
 ---
 
 ## 🚀 Features
